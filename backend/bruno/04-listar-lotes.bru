@@ -1,0 +1,11 @@
+meta {
+  name: 04 Listar Lotes con Expand
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/collections/lotes/records?expand=productor,producto&sort=-created
+  body: none
+  auth: none
+}

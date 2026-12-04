@@ -1,0 +1,19 @@
+meta {
+  name: 05 Rechazar Codigo Fijado Manualmente
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/collections/productores/records
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "codigo": "PRD-9999",
+    "nombre": "Intento Manual",
+    "telefono": "57778899"
+  }
+}

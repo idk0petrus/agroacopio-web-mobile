@@ -1,0 +1,77 @@
+name: Android APK & Web Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compilar APK Release y verificar Web
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v5
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Instalar plataformas Android
+        run: |
+          sdkmanager --sdk_root="${ANDROID_HOME}" --install \
+            "platforms;android-34" \
+            "platforms;android-36" \
+            "build-tools;34.0.0" \
+            "build-tools;36.0.0"
+
+      - name: Generar codigo Drift, analizar y probar app movil
+        working-directory: mobile
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test
+
+      - name: Compilar APK Release (com.agroacopio.app)
+        working-directory: mobile
+        env:
+          PB_URL: ${{ vars.PB_URL || 'http://10.0.2.2:8090' }}
+        run: |
+          flutter build apk --release --android-skip-build-dependency-validation --dart-define=PB_URL="$PB_URL"
+          cp build/app/outputs/flutter-apk/app-release.apk ../backend/pb_public/agroacopio.apk
+
+      - name: Publicar artefacto APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: agroacopio-app-release-apk
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-release.apk
+            backend/pb_public/agroacopio.apk
+          if-no-files-found: error
+
+      - name: Verificar compilacion del panel web
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
