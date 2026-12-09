@@ -34,6 +34,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/marca_campo.png
+    - assets/productos/
 
 flutter_icons:
   android: true

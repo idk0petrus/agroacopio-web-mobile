@@ -31,7 +31,7 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
             pinned: true,
             backgroundColor: AppTheme.verdeBosque,
             flexibleSpace: FlexibleSpaceBar(
-              title: const Text('Detalle del lote', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+              title: Text('Detalle del lote', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.5)),
               background: Container(
                 color: AppTheme.verdeBosque,
                 child: Center(
@@ -45,10 +45,10 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
                           color: AppTheme.amarilloTractor.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.agriculture, color: AppTheme.amarilloTractor, size: 40),
+                        child: Icon(Icons.agriculture, color: AppTheme.amarilloTractor, size: 40),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'AGROACOPIO',
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 2),
                       ),
@@ -69,14 +69,14 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.error_outline, size: 64, color: Colors.redAccent),
+                      Icon(Icons.error_outline, size: 64, color: Colors.redAccent),
                       const SizedBox(height: 16),
-                      Text('Error al cargar el lote', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.redAccent)),
+                      Text('Error al cargar el lote', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.redAccent)),
                       const SizedBox(height: 20),
                       FilledButton.icon(
                         onPressed: () => context.pop(),
-                        icon: const Icon(Icons.arrow_back, size: 18),
-                        label: const Text('Volver', style: TextStyle(fontWeight: FontWeight.w700)),
+                        icon: Icon(Icons.arrow_back, size: 18),
+                        label: Text('Volver', style: TextStyle(fontWeight: FontWeight.w700)),
                       ),
                     ],
                   ),
@@ -89,21 +89,21 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.help_outline, size: 64, color: Color(0xFF888888)),
+                          Icon(Icons.help_outline, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           const SizedBox(height: 16),
-                          const Text('Lote no encontrado', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF212121))),
+                          Text('Lote no encontrado', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                           const SizedBox(height: 20),
                           FilledButton.icon(
                             onPressed: () => context.pop(),
-                            icon: const Icon(Icons.arrow_back, size: 18),
-                            label: const Text('Volver', style: TextStyle(fontWeight: FontWeight.w700)),
+                            icon: Icon(Icons.arrow_back, size: 18),
+                            label: Text('Volver', style: TextStyle(fontWeight: FontWeight.w700)),
                           ),
                         ],
                       ),
                     ),
                   );
                 }
-                return _construirContenido(context, lote);
+                return SliverToBoxAdapter(child: _construirContenido(context, lote));
               },
             ),
           ),
@@ -111,11 +111,33 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/lotes'),
-        icon: const Icon(Icons.arrow_back, size: 20),
-        label: const Text('Volver', style: TextStyle(fontWeight: FontWeight.w800)),
+        icon: Icon(Icons.arrow_back, size: 20),
+        label: Text('Volver', style: TextStyle(fontWeight: FontWeight.w800)),
         backgroundColor: AppTheme.verdeCampo,
       ),
     );
+  }
+
+  Future<void> _confirmarCancelacion(LotesLocalData lote) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cancelar anuncio'),
+        content: Text('¿Deseas cancelar el anuncio ${lote.codigo}? Esta acción no se puede deshacer.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Volver')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Sí, cancelar')),
+        ],
+      ),
+    );
+    if (confirmar != true || !mounted) return;
+    try {
+      await ref.read(sesionProvider.notifier).cancelarAnuncio(lote.id);
+      await ref.read(sesionProvider.notifier).refrescarAhora();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Anuncio cancelado.')));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensajeLegible(e))));
+    }
   }
 
   Widget _construirContenido(BuildContext context, LotesLocalData lote) {
@@ -135,7 +157,7 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
               const SizedBox(width: 10),
               Text(
                 lote.codigo,
-                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, fontFamily: 'monospace', color: Color(0xFF212121)),
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17, fontFamily: 'monospace', color: Theme.of(context).colorScheme.onSurface),
               ),
             ],
           ),
@@ -148,18 +170,18 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
     hijos.add(
       Text(
         lote.productoNombre,
-        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Color(0xFF212121)),
+        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.onSurface),
       ),
     );
     hijos.add(const SizedBox(height: 6));
     hijos.add(
       Row(
         children: [
-          const Icon(Icons.calendar_today, size: 16, color: Color(0xFF999999)),
+          Icon(Icons.calendar_today, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(width: 8),
           Text(
             'Llegada prevista: ${AppTheme.fechaCorta(lote.fechaPrevista)}',
-            style: const TextStyle(fontSize: 14, color: Color(0xFF888888)),
+            style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -174,11 +196,22 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
       hijos.add(_filaDato(context, Icons.attach_money, 'Precio por kg', AppTheme.moneda(lote.precioKilo ?? 0)));
       hijos.add(_filaDato(context, Icons.attach_money, 'Valor acreditado', AppTheme.moneda(lote.valor), esResaltado: true));
     }
-    hijos.add(const SizedBox(height: 22));
-    hijos.add(_seccionTitulo(context, 'VENCIMIENTO Y EXISTENCIA'));
-    hijos.add(_filaDato(context, Icons.schedule, 'Vencimiento estimado', lote.fechaVencimiento ?? '-'));
-    hijos.add(_filaDato(context, Icons.warning, 'Vencido', lote.fechaVencimiento != null ? 'No' : 'Sí'));
-    hijos.add(_filaDato(context, Icons.inventory, 'Stock disponible', '${AppTheme.kilos(lote.pesoNeto)}', esResaltado: true));
+    if (lote.estado == 'rechazado') {
+      hijos.add(_filaDato(context, Icons.info_outline, 'Motivo del rechazo', lote.motivoRechazo ?? '-'));
+    }
+    if (lote.fechaVencimiento != null && lote.fechaVencimiento!.isNotEmpty) {
+      hijos.add(const SizedBox(height: 22));
+      hijos.add(_seccionTitulo(context, 'VENCIMIENTO'));
+      hijos.add(_filaDato(context, Icons.schedule, 'Vencimiento estimado', AppTheme.fechaCorta(lote.fechaVencimiento)));
+    }
+    if (lote.estado == 'anunciado') {
+      hijos.add(const SizedBox(height: 16));
+      hijos.add(OutlinedButton.icon(
+        onPressed: ref.watch(sesionProvider).enLinea ? () => _confirmarCancelacion(lote) : null,
+        icon: const Icon(Icons.cancel_outlined),
+        label: const Text('Cancelar anuncio'),
+      ));
+    }
     hijos.add(const SizedBox(height: 22));
     hijos.add(_seccionTitulo(context, 'FOTOS DE LA ENTREGA'));
     hijos.add(_galeriaFotos(context, lote));
@@ -206,7 +239,7 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
           const SizedBox(width: 10),
           Text(
             titulo,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF212121), letterSpacing: 0.5),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.onSurface, letterSpacing: 0.5),
           ),
         ],
       ),
@@ -218,7 +251,7 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: esResaltado ? AppTheme.amarilloTractor.withOpacity(0.08) : Colors.white,
+        color: esResaltado ? AppTheme.amarilloTractor.withOpacity(0.08) : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: esResaltado ? AppTheme.amarilloTractor.withOpacity(0.3) : Colors.grey.withOpacity(0.08)),
       ),
@@ -228,10 +261,10 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: esResaltado ? AppTheme.amarilloTractor.withOpacity(0.15) : const Color(0xFFF5F5F5),
+              color: esResaltado ? AppTheme.amarilloTractor.withOpacity(0.15) : Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icono, size: 20, color: esResaltado ? AppTheme.amarilloTractor : const Color(0xFF999999)),
+            child: Icon(icono, size: 20, color: esResaltado ? AppTheme.amarilloTractor : Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -240,7 +273,7 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
               children: [
                 Text(
                   etiqueta,
-                  style: TextStyle(fontSize: 13, color: const Color(0xFF999999), fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -248,7 +281,7 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: esResaltado ? AppTheme.amarilloTractor : const Color(0xFF212121),
+                    color: esResaltado ? AppTheme.amarilloTractor : Theme.of(context).colorScheme.onSurface,
                     fontFamily: esResaltado ? 'monospace' : null,
                   ),
                 ),
@@ -268,9 +301,9 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
         alignment: Alignment.center,
         child: Column(
           children: [
-            const Icon(Icons.image_not_supported, size: 56, color: Color(0xFFCCCCCC)),
+            Icon(Icons.image_not_supported, size: 56, color: Color(0xFFCCCCCC)),
             const SizedBox(height: 12),
-            Text('Sin fotografías', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: const Color(0xFF888888))),
+            Text('Sin fotografías', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ],
         ),
       );
@@ -296,8 +329,8 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
                 width: 110,
                 height: 110,
                 errorBuilder: (_, __, ___) => Container(
-                  color: const Color(0xFFEEEEEE),
-                  child: const Icon(Icons.broken_image, size: 32, color: Color(0xFF999999)),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  child: Icon(Icons.broken_image, size: 32, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ),
             ),
@@ -321,7 +354,7 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFFF9F9F9),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: Colors.grey.withOpacity(0.06)),
               ),
@@ -350,7 +383,7 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
                           children: [
                             Text(
                               AppTheme.etiquetaDe(ev.estadoNuevo),
-                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF212121)),
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
                             ),
                             const SizedBox(width: 10),
                             Container(
@@ -361,7 +394,7 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
                               ),
                               child: Text(
                                 AppTheme.fechaCorta(ev.fecha),
-                                style: const TextStyle(fontSize: 11, color: Color(0xFF888888), fontFamily: 'monospace'),
+                                style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontFamily: 'monospace'),
                               ),
                             ),
                           ],
@@ -369,7 +402,7 @@ class _DetalleLoteScreenState extends ConsumerState<DetalleLoteScreen> {
                         const SizedBox(height: 4),
                         Text(
                           ev.detalle.isNotEmpty ? ev.detalle : 'Cambio de etapa registrado',
-                          style: const TextStyle(fontSize: 13, color: Color(0xFF666666)),
+                          style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),

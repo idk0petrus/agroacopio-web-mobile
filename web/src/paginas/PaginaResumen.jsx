@@ -1,4 +1,4 @@
-import Icono from '../componentes/Icono'
+import IconoProducto from '../componentes/IconoProducto'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import InsigniaEtapa from '../componentes/InsigniaEtapa'
@@ -127,7 +127,7 @@ function PaginaResumen() {
               return (
                 <div key={prod.id}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
-                    <strong className="titulo-producto"><Icono tipo="cultivo" /> {prod.nombre}</strong>
+                    <strong className="titulo-producto"><IconoProducto nombre={prod.nombre} /> {prod.nombre}</strong>
                     <span className="codigo-dato">
                       {formatoKilos(prod.existencia)} · {formatoMoneda(prod.precio_kilo)}/kg · {prod.dias_vida_util} d
                     </span>

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../providers/acopio_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/etiqueta_estado.dart';
 
 class MarcoPrincipal extends ConsumerStatefulWidget {
   const MarcoPrincipal({super.key, required this.navigationShell});
@@ -24,7 +25,7 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'AgroAcopio',
               style: TextStyle(
                 fontSize: 20,
@@ -34,7 +35,7 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
             ),
             Text(
               sesion.codigoProductor ?? 'Productor',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: Color(0xFFB0D8B5),
                 fontWeight: FontWeight.w600,
@@ -58,12 +59,21 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
               await ref.read(sesionProvider.notifier).salir();
               if (context.mounted) context.go('/acceso');
             },
-            icon: const Icon(Icons.logout),
+            icon: Icon(Icons.logout),
           ),
         ],
       ),
       drawer: _dibujarDrawer(context, ref, sesion),
-      body: widget.navigationShell,
+      body: Column(
+        children: [
+          if (!sesion.enLinea)
+            FranjaSinConexion(
+              actualizadoEn: '',
+              onReintentar: () => ref.read(sesionProvider.notifier).refrescarAhora(),
+            ),
+          Expanded(child: widget.navigationShell),
+        ],
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           boxShadow: [
@@ -108,7 +118,7 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
   Widget _dibujarDrawer(BuildContext context, WidgetRef ref, dynamic sesion) {
     return Drawer(
       child: Container(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
@@ -134,7 +144,7 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'AgroAcopio',
                     style: TextStyle(
                       fontSize: 22,
@@ -145,7 +155,7 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
                   const SizedBox(height: 8),
                   Text(
                     sesion.codigoProductor ?? 'Productor',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: Color(0xFFB0D8B5),
                       fontWeight: FontWeight.w600,
@@ -155,11 +165,11 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
               ),
             ),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.agriculture,
-                color: AppTheme.verdeBosque,
+                color: Theme.of(context).colorScheme.primary,
               ),
-              title: const Text(
+              title: Text(
                 'Mis Lotes',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -170,11 +180,11 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
               },
             ),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.account_balance_wallet,
-                color: AppTheme.verdeBosque,
+                color: Theme.of(context).colorScheme.primary,
               ),
-              title: const Text(
+              title: Text(
                 'Mi Cuenta',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -185,11 +195,11 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
               },
             ),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.attach_money,
-                color: AppTheme.verdeBosque,
+                color: Theme.of(context).colorScheme.primary,
               ),
-              title: const Text(
+              title: Text(
                 'Precios',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -201,11 +211,11 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
             ),
             const Divider(),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.refresh,
                 color: AppTheme.amarilloTractor,
               ),
-              title: const Text(
+              title: Text(
                 'Sincronizar Ahora',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -215,8 +225,8 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.settings, color: Color(0xFF999999)),
-              title: const Text(
+              leading: Icon(Icons.settings, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              title: Text(
                 'Configurar Servidor',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -227,8 +237,8 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
             ),
             const Divider(),
             ListTile(
-              leading: const Icon(Icons.logout, color: Colors.redAccent),
-              title: const Text(
+              leading: Icon(Icons.logout, color: Colors.redAccent),
+              title: Text(
                 'Cambiar productor',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
@@ -255,7 +265,7 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
+        title: Text(
           'Servidor PocketBase',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
@@ -271,9 +281,9 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
+            child: Text(
               'Cancelar',
-              style: TextStyle(color: Color(0xFF888888)),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ),
           FilledButton(
@@ -284,7 +294,7 @@ class _MarcoPrincipalState extends ConsumerState<MarcoPrincipal> {
                 Navigator.pop(ctx);
               }
             },
-            child: const Text(
+            child: Text(
               'Aplicar',
               style: TextStyle(
                 color: Colors.white,

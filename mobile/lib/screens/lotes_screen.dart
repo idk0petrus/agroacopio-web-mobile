@@ -60,14 +60,14 @@ class LotesScreen extends ConsumerWidget {
                               const SizedBox(height: 3),
                               Text(
                                 sesion.codigoProductor ?? 'AgroAcopio',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 21,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              const Text(
+                              Text(
                                 'Saldo pendiente',
                                 style: TextStyle(
                                   color: Color(0xFFCFDFCA),
@@ -81,17 +81,17 @@ class LotesScreen extends ConsumerWidget {
                                       : AppTheme.moneda(
                                           productor.saldoPendiente,
                                         ),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Color(0xFFFFD65A),
                                     fontSize: 23,
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
-                                loading: () => const Text(
+                                loading: () => Text(
                                   'Consultando...',
                                   style: TextStyle(color: Colors.white),
                                 ),
-                                error: (_, _) => const Text(
+                                error: (_, _) => Text(
                                   'No disponible',
                                   style: TextStyle(color: Colors.white),
                                 ),
@@ -99,7 +99,7 @@ class LotesScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.agriculture,
                           size: 62,
                           color: Color(0xFFD0B149),
@@ -117,7 +117,7 @@ class LotesScreen extends ConsumerWidget {
                       onPressed: sesion.enLinea
                           ? () => context.push('/lotes/anunciar')
                           : null,
-                      icon: const Icon(Icons.add_box_outlined),
+                      icon: Icon(Icons.add_box_outlined),
                       label: Text(
                         sesion.enLinea
                             ? 'Anunciar entrega'
@@ -138,9 +138,9 @@ class LotesScreen extends ConsumerWidget {
                           color: AppTheme.verdeBosque.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.agriculture,
-                          color: AppTheme.verdeBosque,
+                          color: Theme.of(context).colorScheme.primary,
                           size: 30,
                         ),
                       ),
@@ -149,7 +149,7 @@ class LotesScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Mis Lotes',
                               style: TextStyle(
                                 fontSize: 24,
@@ -245,7 +245,7 @@ class LotesScreen extends ConsumerWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.error_outline,
                           size: 64,
                           color: Colors.redAccent,
@@ -253,7 +253,7 @@ class LotesScreen extends ConsumerWidget {
                         const SizedBox(height: 16),
                         Text(
                           'Error al cargar lotes',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                             color: Colors.redAccent,
@@ -263,17 +263,17 @@ class LotesScreen extends ConsumerWidget {
                         Text(
                           err.toString(),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF888888),
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 20),
                         FilledButton.icon(
                           onPressed: () =>
                               ref.invalidate(lotesProductorProvider),
-                          icon: const Icon(Icons.refresh, size: 18),
-                          label: const Text(
+                          icon: Icon(Icons.refresh, size: 18),
+                          label: Text(
                             'Reintentar',
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
@@ -290,8 +290,8 @@ class LotesScreen extends ConsumerWidget {
                     acciones.add(
                       FilledButton.icon(
                         onPressed: () => context.push('/lotes/anunciar'),
-                        icon: const Icon(Icons.add_box, size: 20),
-                        label: const Text(
+                        icon: Icon(Icons.add_box, size: 20),
+                        label: Text(
                           'Anunciar entrega',
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
@@ -312,19 +312,19 @@ class LotesScreen extends ConsumerWidget {
                                 color: AppTheme.verdeCampo.withOpacity(0.1),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.agriculture_outlined,
                                 size: 64,
                                 color: AppTheme.verdeCampo,
                               ),
                             ),
                             const SizedBox(height: 24),
-                            const Text(
+                            Text(
                               'Sin lotes registrados',
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF212121),
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             const SizedBox(height: 10),
@@ -369,8 +369,8 @@ class LotesScreen extends ConsumerWidget {
       floatingActionButton: sesion.enLinea
           ? FloatingActionButton.extended(
               onPressed: () => context.push('/lotes/anunciar'),
-              icon: const Icon(Icons.add_box_outlined, size: 22),
-              label: const Text(
+              icon: Icon(Icons.add_box_outlined, size: 22),
+              label: Text(
                 'Anunciar entrega',
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
@@ -378,8 +378,8 @@ class LotesScreen extends ConsumerWidget {
             )
           : FloatingActionButton.extended(
               onPressed: null,
-              icon: const Icon(Icons.add_box_outlined, size: 22),
-              label: const Text(
+              icon: Icon(Icons.add_box_outlined, size: 22),
+              label: Text(
                 'Sin conexión',
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
@@ -401,7 +401,7 @@ class LotesScreen extends ConsumerWidget {
       onSelected: (_) => onTap(),
       label: Text(
         label,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
       ),
       backgroundColor: seleccionado
           ? colorSeleccionado.withOpacity(0.15)
@@ -409,7 +409,7 @@ class LotesScreen extends ConsumerWidget {
       selectedColor: colorSeleccionado.withOpacity(0.2),
       checkmarkColor: colorSeleccionado,
       labelStyle: TextStyle(
-        color: seleccionado ? colorSeleccionado : const Color(0xFF666666),
+        color: seleccionado ? colorSeleccionado : Theme.of(context).colorScheme.onSurfaceVariant,
         fontWeight: FontWeight.w800,
       ),
       side: BorderSide(
@@ -427,18 +427,18 @@ class LotesScreen extends ConsumerWidget {
     final valorWidget = esAceptado
         ? Text(
             AppTheme.moneda(lote.valor),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
               color: AppTheme.verdeCampo,
             ),
           )
-        : const Text(
+        : Text(
             '-',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF888888),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           );
 
@@ -448,7 +448,7 @@ class LotesScreen extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -480,11 +480,11 @@ class LotesScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Text(
                       lote.codigo,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 16,
                         fontFamily: 'monospace',
-                        color: Color(0xFF212121),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -503,26 +503,26 @@ class LotesScreen extends ConsumerWidget {
                     children: [
                       Text(
                         lote.productoNombre,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF212121),
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.schedule,
                             size: 14,
-                            color: Color(0xFF999999),
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             'Previsto: ${AppTheme.fechaCorta(lote.fechaPrevista)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF888888),
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -557,7 +557,7 @@ class LotesScreen extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFF9F9F9),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.grey.withOpacity(0.06)),
               ),
@@ -567,21 +567,21 @@ class LotesScreen extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Peso',
                         style: TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF999999),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         pesoTexto,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF212121),
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -589,11 +589,11 @@ class LotesScreen extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text(
+                      Text(
                         'Valor',
                         style: TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF999999),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

@@ -37,7 +37,7 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
         SnackBar(
           content: Text(
             mensajeLegible(e),
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: TextStyle(fontWeight: FontWeight.w700),
           ),
           backgroundColor: Colors.redAccent,
           behavior: SnackBarBehavior.floating,
@@ -54,7 +54,7 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
+        title: Text(
           'Dirección del servidor',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
@@ -70,11 +70,11 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text(
+            child: Text(
               'Guardar',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
@@ -92,7 +92,7 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
     final sesion = ref.watch(sesionProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F4EA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -125,7 +125,7 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'AgroAcopio',
                               style: TextStyle(
                                 fontSize: 26,
@@ -160,20 +160,20 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
+                            Text(
                               'Identificación del Productor',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF212121),
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             const SizedBox(height: 8),
-                            const Text(
+                            Text(
                               'Escribe el código que te entregó el centro de acopio.',
                               style: TextStyle(
                                 fontSize: 14,
-                                color: Color(0xFF757575),
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 20),
@@ -185,11 +185,11 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                               decoration: InputDecoration(
                                 labelText: 'Código de productor',
                                 hintText: 'PRD-0001',
-                                prefixIcon: const Icon(
+                                prefixIcon: Icon(
                                   Icons.badge_outlined,
-                                  color: AppTheme.verdeBosque,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
-                                labelStyle: const TextStyle(
+                                labelStyle: TextStyle(
                                   fontWeight: FontWeight.w700,
                                 ),
                                 border: OutlineInputBorder(
@@ -229,12 +229,12 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                                         color: Colors.white,
                                       ),
                                     )
-                                  : const Icon(Icons.login),
+                                  : Icon(Icons.login),
                               label: Text(
                                 _enviando
                                     ? 'Verificando...'
                                     : 'Entrar a mis entregas',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -262,8 +262,8 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                     ),
                     label: Text('Servidor: ${sesion.urlServidor}'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppTheme.verdeBosque,
-                      side: const BorderSide(color: AppTheme.verdeBosque),
+                      foregroundColor: Theme.of(context).colorScheme.primary,
+                      side: BorderSide(color: Theme.of(context).colorScheme.primary),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),

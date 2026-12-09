@@ -31,19 +31,19 @@ class PreciosScreen extends ConsumerWidget {
                       color: AppTheme.verdeBosque.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(18),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.attach_money,
-                      color: AppTheme.verdeBosque,
+                      color: Theme.of(context).colorScheme.primary,
                       size: 32,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Precios del Centro',
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF212121),
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -68,20 +68,20 @@ class PreciosScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Factores de pago según calidad',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF212121),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Calidad A: 100 % · Calidad B: 70 % · Calidad C: 40 % del precio vigente al momento de aceptar el lote.',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFF666666),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         height: 1.5,
                       ),
                     ),
@@ -97,7 +97,7 @@ class PreciosScreen extends ConsumerWidget {
               error: (e, _) => Center(child: Text('Error: $e')),
               data: (productos) {
                 if (productos.isEmpty) {
-                  return const Card(
+                  return Card(
                     child: Padding(
                       padding: EdgeInsets.all(32),
                       child: Text(
@@ -113,7 +113,7 @@ class PreciosScreen extends ConsumerWidget {
                       Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
@@ -140,10 +140,10 @@ class PreciosScreen extends ConsumerWidget {
                                   Expanded(
                                     child: Text(
                                       prod.nombre,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 17,
                                         fontWeight: FontWeight.w900,
-                                        color: Color(0xFF212121),
+                                        color: Theme.of(context).colorScheme.onSurface,
                                       ),
                                     ),
                                   ),
@@ -158,7 +158,7 @@ class PreciosScreen extends ConsumerWidget {
                                     ),
                                     child: Text(
                                       'Vida útil: ${prod.diasVidaUtil} d',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w800,
                                         color: Colors.amber,
@@ -172,6 +172,7 @@ class PreciosScreen extends ConsumerWidget {
                                 children: [
                                   Expanded(
                                     child: _columnaTarifa(
+                                      context,
                                       'Calidad A',
                                       '100 %',
                                       prod.precioKilo,
@@ -180,6 +181,7 @@ class PreciosScreen extends ConsumerWidget {
                                   ),
                                   Expanded(
                                     child: _columnaTarifa(
+                                      context,
                                       'Calidad B',
                                       '70 %',
                                       prod.precioKilo * 0.7,
@@ -188,6 +190,7 @@ class PreciosScreen extends ConsumerWidget {
                                   ),
                                   Expanded(
                                     child: _columnaTarifa(
+                                      context,
                                       'Calidad C',
                                       '40 %',
                                       prod.precioKilo * 0.4,
@@ -212,6 +215,7 @@ class PreciosScreen extends ConsumerWidget {
   }
 
   Widget _columnaTarifa(
+    BuildContext context,
     String calidad,
     String factor,
     double monto,
@@ -222,10 +226,10 @@ class PreciosScreen extends ConsumerWidget {
       children: [
         Text(
           calidad,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF999999),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 2),
@@ -240,10 +244,10 @@ class PreciosScreen extends ConsumerWidget {
         const SizedBox(height: 6),
         Text(
           '${AppTheme.moneda(monto)}/kg',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF212121),
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],

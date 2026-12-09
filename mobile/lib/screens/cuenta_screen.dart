@@ -31,12 +31,12 @@ class CuentaScreen extends ConsumerWidget {
                       color: AppTheme.verdeBosque.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(18),
                     ),
-                    child: const Icon(Icons.account_balance_wallet, color: AppTheme.verdeBosque, size: 32),
+                    child: Icon(Icons.account_balance_wallet, color: Theme.of(context).colorScheme.primary, size: 32),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Mi Cuenta',
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Color(0xFF212121)),
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.onSurface),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -51,7 +51,7 @@ class CuentaScreen extends ConsumerWidget {
               error: (e, _) => Text('Error: $e'),
               data: (prd) {
                 if (prd == null) {
-                  return const Text('Sin datos de cuenta disponibles.');
+                  return Text('Sin datos de cuenta disponibles.');
                 }
                 final saldoPositivo = prd.saldoPendiente > 0;
                 return Column(
@@ -73,14 +73,14 @@ class CuentaScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Saldo pendiente por cobrar',
                             style: TextStyle(fontSize: 14, color: Color(0xFFB0D8B5), fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 10),
                           Text(
                             AppTheme.moneda(prd.saldoPendiente),
-                            style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 1),
+                            style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 1),
                           ),
                           const SizedBox(height: 10),
                           Container(
@@ -91,7 +91,7 @@ class CuentaScreen extends ConsumerWidget {
                             ),
                             child: Text(
                               saldoPositivo ? 'Tienes saldo a cobrar' : 'Al día',
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
                             ),
                           ),
                         ],
@@ -143,9 +143,9 @@ class CuentaScreen extends ConsumerWidget {
                       padding: const EdgeInsets.all(32),
                       child: Column(
                         children: [
-                          const Icon(Icons.payments_outlined, size: 64, color: Color(0xFFCCCCCC)),
+                          Icon(Icons.payments_outlined, size: 64, color: Color(0xFFCCCCCC)),
                           const SizedBox(height: 16),
-                          const Text('Sin pagos registrados', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF212121))),
+                          Text('Sin pagos registrados', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                           const SizedBox(height: 8),
                           Text(
                             'Todavía no registras pagos liquidados en tu cuenta.',
@@ -163,7 +163,7 @@ class CuentaScreen extends ConsumerWidget {
                       Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2))],
                           border: Border.all(color: Colors.grey.withOpacity(0.08)),
@@ -177,19 +177,19 @@ class CuentaScreen extends ConsumerWidget {
                               color: AppTheme.amarilloTractor.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(Icons.payments, color: AppTheme.amarilloTractor, size: 24),
+                            child: Icon(Icons.payments, color: AppTheme.amarilloTractor, size: 24),
                           ),
                           title: Text(
                             AppTheme.moneda(pg.monto),
-                            style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF212121)),
+                            style: TextStyle(fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.onSurface),
                           ),
                           subtitle: Text(
                             pg.referencia.isNotEmpty ? pg.referencia : 'Pago en caja del centro',
-                            style: const TextStyle(fontSize: 13, color: Color(0xFF666666)),
+                            style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                           trailing: Text(
                             AppTheme.fechaCorta(pg.fecha),
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.verdeCampo, fontFamily: 'monospace'),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.verdeCampo, fontFamily: 'monospace'),
                           ),
                         ),
                       ),
@@ -208,7 +208,7 @@ class CuentaScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 8, offset: const Offset(0, 2))],
         border: Border.all(color: Colors.grey.withOpacity(0.08)),
@@ -220,7 +220,7 @@ class CuentaScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           Text(
             titulo,
-            style: const TextStyle(fontSize: 13, color: Color(0xFF999999), fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(

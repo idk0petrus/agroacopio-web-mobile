@@ -77,7 +77,7 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Entrega anunciada con código $codigoAsignado', style: const TextStyle(fontWeight: FontWeight.w700)),
+          content: Text('Entrega anunciada con código $codigoAsignado', style: TextStyle(fontWeight: FontWeight.w700)),
           backgroundColor: AppTheme.verdeCampo,
         ),
       );
@@ -102,8 +102,8 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nuevo anuncio', style: TextStyle(fontWeight: FontWeight.w900)),
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
+        title: Text('Nuevo anuncio', style: TextStyle(fontWeight: FontWeight.w900)),
+        leading: IconButton(icon: Icon(Icons.arrow_back), onPressed: () => context.pop()),
       ),
       body: productosAsync.when(
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.verdeCampo)),
@@ -126,10 +126,10 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                       color: AppTheme.verdeBosque.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    child: const Icon(Icons.eco_outlined, color: AppTheme.verdeBosque, size: 40),
+                    child: Icon(Icons.eco_outlined, color: Theme.of(context).colorScheme.primary, size: 40),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Anunciar cosecha', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Color(0xFF212121))),
+                  Text('Anunciar cosecha', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.onSurface)),
                   const SizedBox(height: 8),
                   Text(
                     'Registra tu entrega antes de llegar al centro de acopio',
@@ -149,8 +149,8 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                             value: _productoId,
                             decoration: InputDecoration(
                               labelText: 'Producto de la cosecha',
-                              prefixIcon: const Icon(Icons.eco_outlined, color: AppTheme.verdeBosque),
-                              labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+                              prefixIcon: Icon(Icons.eco_outlined, color: Theme.of(context).colorScheme.primary),
+                              labelStyle: TextStyle(fontWeight: FontWeight.w700),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDDDDDD))),
                               focusedBorder: OutlineInputBorder(
@@ -164,7 +164,7 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                                   value: p.id,
                                   child: Text(
                                     '${p.nombre}  ·  ${AppTheme.moneda(p.precioKilo)}/kg',
-                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                                    style: TextStyle(fontWeight: FontWeight.w600),
                                   ),
                                 ),
                             ],
@@ -178,8 +178,8 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                             decoration: InputDecoration(
                               labelText: 'Cantidad estimada (kilos)',
                               hintText: 'Ej. 85',
-                              prefixIcon: const Icon(Icons.scale_outlined, color: AppTheme.verdeBosque),
-                              labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+                              prefixIcon: Icon(Icons.scale_outlined, color: Theme.of(context).colorScheme.primary),
+                              labelStyle: TextStyle(fontWeight: FontWeight.w700),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDDDDDD))),
                               focusedBorder: OutlineInputBorder(
@@ -202,8 +202,8 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                             child: InputDecorator(
                               decoration: InputDecoration(
                                 labelText: 'Fecha prevista de llegada',
-                                prefixIcon: const Icon(Icons.event_outlined, color: AppTheme.verdeBosque),
-                                labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+                                prefixIcon: Icon(Icons.event_outlined, color: Theme.of(context).colorScheme.primary),
+                                labelStyle: TextStyle(fontWeight: FontWeight.w700),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDDDDDD))),
                                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDDDDDD))),
                                 focusedBorder: OutlineInputBorder(
@@ -214,8 +214,8 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(AppTheme.fechaCorta(AppTheme.isoSoloFecha(_fechaPrevista)), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                                  const Icon(Icons.keyboard_arrow_right, size: 20),
+                                  Text(AppTheme.fechaCorta(AppTheme.isoSoloFecha(_fechaPrevista)), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                                  Icon(Icons.keyboard_arrow_right, size: 20),
                                 ],
                               ),
                             ),
@@ -237,7 +237,7 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
+                              Text(
                                 'Fotografías',
                                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                               ),
@@ -253,11 +253,11 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                               Expanded(
                                 child: OutlinedButton.icon(
                                   onPressed: _fotos.length < 3 ? () => _agregarFoto(ImageSource.camera) : null,
-                                  icon: const Icon(Icons.photo_camera_outlined, color: AppTheme.verdeBosque),
-                                  label: const Text('Cámara', style: TextStyle(fontWeight: FontWeight.w700)),
+                                  icon: Icon(Icons.photo_camera_outlined, color: Theme.of(context).colorScheme.primary),
+                                  label: Text('Cámara', style: TextStyle(fontWeight: FontWeight.w700)),
                                   style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(color: AppTheme.verdeBosque),
-                                    foregroundColor: AppTheme.verdeBosque,
+                                    side: BorderSide(color: Theme.of(context).colorScheme.primary),
+                                    foregroundColor: Theme.of(context).colorScheme.primary,
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                                     padding: const EdgeInsets.symmetric(vertical: 16),
                                   ),
@@ -267,11 +267,11 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                               Expanded(
                                 child: OutlinedButton.icon(
                                   onPressed: _fotos.length < 3 ? () => _agregarFoto(ImageSource.gallery) : null,
-                                  icon: const Icon(Icons.photo_library_outlined, color: AppTheme.verdeBosque),
-                                  label: const Text('Galería', style: TextStyle(fontWeight: FontWeight.w700)),
+                                  icon: Icon(Icons.photo_library_outlined, color: Theme.of(context).colorScheme.primary),
+                                  label: Text('Galería', style: TextStyle(fontWeight: FontWeight.w700)),
                                   style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(color: AppTheme.verdeBosque),
-                                    foregroundColor: AppTheme.verdeBosque,
+                                    side: BorderSide(color: Theme.of(context).colorScheme.primary),
+                                    foregroundColor: Theme.of(context).colorScheme.primary,
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                                     padding: const EdgeInsets.symmetric(vertical: 16),
                                   ),
@@ -305,7 +305,7 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                                           child: Container(
                                             padding: const EdgeInsets.all(4),
                                             decoration: const BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
-                                            child: const Icon(Icons.close, size: 16, color: Colors.white),
+                                            child: Icon(Icons.close, size: 16, color: Colors.white),
                                           ),
                                         ),
                                       ),
@@ -323,8 +323,8 @@ class _AnunciarEntregaScreenState extends ConsumerState<AnunciarEntregaScreen> {
                     onPressed: _guardando ? null : _enviar,
                     icon: _guardando
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Icon(Icons.send_outlined, size: 20),
-                    label: Text(_guardando ? 'Registrando anuncio...' : 'Confirmar anuncio', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                        : Icon(Icons.send_outlined, size: 20),
+                    label: Text(_guardando ? 'Registrando anuncio...' : 'Confirmar anuncio', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 18),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

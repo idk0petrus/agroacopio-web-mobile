@@ -636,7 +636,8 @@ p {
 .cabecera-principal { background: linear-gradient(125deg, #0b3c22, #145b31); border: 0; position: relative; }
 .cabecera-interior { max-width: 1440px; padding: 1rem 1.5rem .75rem; }
 .marca-identidad h2 { color: white; font-weight: 800; letter-spacing: -.035em; }
-.marca-subtitulo { color: #d0e2c7; }
+.marca-subtitulo { color: var(--texto-secundario); }
+.cabecera-principal .marca-subtitulo { color: #d0e2c7; }
 .marca-emblema { width: 4.4rem; height: 3rem; background: #faf2e6; overflow: hidden; border-radius: .65rem; }
 .marca-emblema img { width: 100%; height: 100%; object-fit: cover; }
 .estado-servidor { background: #ffffff16; color: #f2f8ee; border-color: #ffffff35; }
@@ -668,4 +669,34 @@ p {
   .navegacion-principal { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; }
   .enlace-menu { white-space: nowrap; }
   .contenido-principal { padding: 1.2rem 1rem 2rem; }
+}
+
+/* Las preferencias del sistema se aplican después de la identidad visual. */
+.icono-producto { width: 2rem; height: 2rem; object-fit: contain; flex: none; }
+.icono-producto-desconocido { display: inline-flex; align-items: center; justify-content: center; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --fondo: #111914; --superficie: #19241d; --superficie-suave: #213027;
+    --borde: #344a3a; --borde-fuerte: #4c6853;
+    --texto: #edf2ee; --texto-secundario: #b5c8bb;
+    --primario: #82cfa2; --primario-intenso: #a4e5bd; --primario-suave: #1d3a2c;
+    --acento: #f2c75d; --acento-suave: #3a2b17;
+    --sombra: 0 12px 30px rgba(0, 0, 0, .32);
+  }
+  .encabezado-vista h1 { color: var(--texto); }
+  .tarjeta { border-color: var(--borde); }
+  .tabla-datos th, .tabla-datos tbody tr:hover { background: var(--superficie-suave); }
+  .titulo-producto .icono { background: var(--primario-suave); color: var(--primario); }
+}
+@media (max-width: 720px) {
+  .cabecera-principal { position: static; }
+  .cabecera-interior, .contenido-principal, .tarjeta, .rejilla-dos > *, .rejilla-tres > * { min-width: 0; }
+  .marca-fila { align-items: flex-start; }
+  .navegacion-principal { max-width: 100%; }
+  .modal-fondo { overflow-y: auto; align-items: safe center; }
+  .modal-caja { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+  .tabla-envoltorio { max-width: 100%; }
+  .tabla-datos { min-width: 560px; }
+  .campo-grupo { min-width: 0; }
 }
