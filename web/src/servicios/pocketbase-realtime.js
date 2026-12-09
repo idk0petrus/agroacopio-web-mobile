@@ -1,4 +1,4 @@
-import PocketBase from 'pocketbase'
+﻿import PocketBase from 'pocketbase'
 import { obtenerUrlServidor } from './servidor.js'
 
 let pbInstance = null
@@ -13,30 +13,42 @@ export function obtenerPb() {
 }
 
 export function suspenderPb() {
-  if (suscripcionLotes) {
-    suscripcionLotes.unsubscribe()
-    suscripcionLotes = null
-  }
+  desuscribirLotes()
   pbInstance = null
 }
 
 export function suscribirLotes(onCambioLote) {
-  const pb = obtenerPb()
-  suscripcionLotes = pb.collection('lotes').subscribe('*', (evento) => {
-    const accion = evento.action
-    const registro = evento.record
-    if (!registro) return
-    if (accion === 'create' || accion === 'update' || accion === 'delete') {
-      onCambioLote(accion, registro)
-    }
-  })
+  desuscribirLotes()
+
+  const suscripcion = { cancelada: false, promesa: null }
+  suscripcionLotes = suscripcion
+
+  suscripcion.promesa = obtenerPb()
+    .collection('lotes')
+    .subscribe('*', (evento) => {
+      if (suscripcion.cancelada || !evento.record) return
+      if (['create', 'update', 'delete'].includes(evento.action)) {
+        onCambioLote(evento.action, evento.record)
+      }
+    })
+    .catch((error) => {
+      console.error('Error en sincronización de lotes:', error)
+      return null
+    })
 }
 
 export function desuscribirLotes() {
-  if (suscripcionLotes) {
-    suscripcionLotes.unsubscribe()
-    suscripcionLotes = null
-  }
+  if (!suscripcionLotes) return
+
+  const suscripcion = suscripcionLotes
+  suscripcionLotes = null
+  suscripcion.cancelada = true
+
+  suscripcion.promesa.then((cancelar) => {
+    if (typeof cancelar === 'function') return cancelar()
+  }).catch((error) => {
+    console.error('Error al cerrar la suscripción:', error)
+  })
 }
 
 export async function saludServidor() {
