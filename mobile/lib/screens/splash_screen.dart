@@ -24,9 +24,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       vsync: this,
       duration: const Duration(seconds: 2),
     );
-    _scaleAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 0.5,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
     _controller.forward();
     _navegar();
   }
@@ -55,23 +56,23 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             ScaleTransition(
               scale: _scaleAnimation,
               child: Container(
-                width: 160,
-                height: 160,
+                width: 230,
+                height: 150,
                 decoration: BoxDecoration(
-                  color: AppTheme.amarilloTractor,
-                  borderRadius: BorderRadius.circular(40),
+                  color: const Color(0xFFFAF2E6),
+                  borderRadius: BorderRadius.circular(28),
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.amarilloTractor.withOpacity(0.5),
-                      blurRadius: 30,
-                      spreadRadius: 5,
+                      color: Colors.black.withOpacity(0.18),
+                      blurRadius: 24,
                     ),
                   ],
                 ),
-                child: const Center(
-                  child: Text(
-                    '🚜',
-                    style: TextStyle(fontSize: 80),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: Image.asset(
+                    'assets/marca_campo.png',
+                    fit: BoxFit.contain,
                   ),
                 ),
               ),

@@ -202,13 +202,7 @@ onRecordUpdateRequest((e) => {
 
 routerAdd("POST", "/api/acopio/recibir-directo", (e) => {
   const reglas = require(`${__hooks}/lib/reglas.js`)
-  const datos = new DynamicModel({
-    productor: "",
-    producto: "",
-    peso_bruto: 0,
-    peso_recipiente: 0,
-  })
-  e.bindBody(datos)
+  const datos = reglas.leerCuerpoEnviado(e)
 
   if (!datos.productor || !datos.producto) {
     throw new BadRequestError("Debes seleccionar el productor y el producto del lote.")
@@ -218,7 +212,7 @@ routerAdd("POST", "/api/acopio/recibir-directo", (e) => {
   if (!(bruto > 0)) {
     throw new BadRequestError("El peso bruto debe ser mayor que cero.")
   }
-  if (recipiente < 0 || recipiente >= bruto) {
+  if (!Number.isFinite(recipiente) || recipiente < 0 || recipiente >= bruto) {
     throw new BadRequestError("El peso del recipiente debe ser menor que el peso bruto y dejar un peso neto positivo.")
   }
 

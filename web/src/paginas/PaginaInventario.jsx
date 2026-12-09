@@ -1,3 +1,4 @@
+import Icono from '../componentes/Icono'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useSincronizacionViva } from '../hooks/useSincronizacionViva'
@@ -76,7 +77,7 @@ function PaginaInventario() {
                 }}
               >
                 <div>
-                  <h2>{prod.nombre}</h2>
+                  <h2 className="titulo-producto"><Icono tipo="cultivo" /> {prod.nombre}</h2>
                   <p className="marca-subtitulo">
                     Vida útil: {prod.dias_vida_util} días · Precio vigente: {formatoMoneda(prod.precio_kilo)}/kg
                   </p>

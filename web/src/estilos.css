@@ -620,3 +620,52 @@ p {
   text-align: center;
   color: var(--texto-secundario);
 }
+
+/* Identidad Campo Digital: compartida con la aplicación del productor. */
+:root {
+  --fondo: #f5f4e9; --superficie: #fffefa; --superficie-suave: #f0f3e8;
+  --borde: #e1e7d8; --borde-fuerte: #c9d5c2;
+  --texto: #183324; --texto-secundario: #5c7062;
+  --primario: #124c2c; --primario-intenso: #0a3720; --primario-suave: #e5f0df;
+  --acento: #9b6700; --acento-suave: #fff4c9;
+  --sombra: 0 8px 24px rgba(12, 62, 32, .07); --radio: 17px;
+  --fuente-titulos: 'Segoe UI', system-ui, sans-serif;
+  --fuente-datos: 'Segoe UI', system-ui, sans-serif;
+}
+.icono { width: 1.2em; height: 1.2em; flex: none; vertical-align: middle; }
+.cabecera-principal { background: linear-gradient(125deg, #0b3c22, #145b31); border: 0; position: relative; }
+.cabecera-interior { max-width: 1440px; padding: 1rem 1.5rem .75rem; }
+.marca-identidad h2 { color: white; font-weight: 800; letter-spacing: -.035em; }
+.marca-subtitulo { color: #d0e2c7; }
+.marca-emblema { width: 4.4rem; height: 3rem; background: #faf2e6; overflow: hidden; border-radius: .65rem; }
+.marca-emblema img { width: 100%; height: 100%; object-fit: cover; }
+.estado-servidor { background: #ffffff16; color: #f2f8ee; border-color: #ffffff35; }
+.cabecera-principal .boton-secundario { background: #ffffff17; color: white; border-color: #ffffff55; }
+.cabecera-principal .barra-filtros label { color: #e8f0de; }
+.navegacion-principal { padding-top: .35rem; gap: .35rem; }
+.enlace-menu { display: inline-flex; align-items: center; gap: .5rem; color: #d8e9d7; border-radius: .65rem; }
+.enlace-menu:hover { background: #ffffff20; color: #fff; }
+.enlace-menu.activo { background: #ffd13d; color: #103b22; }
+.contenido-principal { max-width: 1440px; padding-top: 1.8rem; }
+.encabezado-vista h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); color: #133f25; }
+.tarjeta { border-color: #e6eadf; }
+.rejilla-metricas .tarjeta { border-top: 3px solid #d5bc42; }
+.boton-primario { background: #144e2b; color: white; }
+.boton-primario:hover:not(:disabled) { background: #0d3920; }
+.boton-acento { background: #ffcf33; color: #193c24; border-color: #edbc21; }
+.insignia .icono { width: 1rem; height: 1rem; }
+.titulo-producto { display: inline-flex; align-items: center; gap: .5rem; }
+.titulo-producto .icono { color: #35814d; background: #e8f2df; padding: .2rem; width: 1.6rem; height: 1.6rem; border-radius: .4rem; }
+.tabla-datos th { background: #f2f5eb; }
+.tabla-datos tbody tr:hover { background: #f7faef; }
+.pie-sitio { background: #113d24; color: #d4e4d1; border: 0; }
+@media (prefers-color-scheme: dark) {
+  .marca-emblema, .enlace-menu.activo, .boton-primario { color: #fff; }
+  .enlace-menu.activo { color: #103b22; }
+}
+@media (max-width: 720px) {
+  .cabecera-interior { padding: .8rem 1rem; }
+  .navegacion-principal { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; }
+  .enlace-menu { white-space: nowrap; }
+  .contenido-principal { padding: 1.2rem 1rem 2rem; }
+}

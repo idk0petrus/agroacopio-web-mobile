@@ -9,7 +9,7 @@ onRecordCreateRequest((e) => {
   if (!productorId) {
     throw new BadRequestError("Debes seleccionar el productor que recibe el pago.")
   }
-  if (montoCentavos <= 0) {
+  if (!Number.isFinite(montoCentavos) || montoCentavos <= 0) {
     throw new BadRequestError("El monto del pago debe ser mayor que cero.")
   }
 
@@ -59,19 +59,14 @@ onRecordCreateRequest((e) => {
 
 routerAdd("POST", "/api/acopio/pagar", (e) => {
   const reglas = require(`${__hooks}/lib/reglas.js`)
-  const datos = new DynamicModel({
-    productor: "",
-    monto: 0,
-    referencia: "",
-  })
-  e.bindBody(datos)
+  const datos = reglas.leerCuerpoEnviado(e)
 
   if (!datos.productor) {
     throw new BadRequestError("Debes seleccionar el productor que recibe el pago.")
   }
   const monto = reglas.redondearMoneda(datos.monto)
   const montoCentavos = reglas.aCentavos(monto)
-  if (montoCentavos <= 0) {
+  if (!Number.isFinite(montoCentavos) || montoCentavos <= 0) {
     throw new BadRequestError("El monto del pago debe ser mayor que cero.")
   }
 

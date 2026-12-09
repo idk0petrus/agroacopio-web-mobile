@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:pocketbase/pocketbase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utilidades/formato.dart';
@@ -66,6 +66,17 @@ class AcopioRepository {
   final AppDatabase db;
   final SharedPreferences prefs;
   final http.Client _cliente;
+  PocketBase? _instanciaPb;
+
+  PocketBase get _pb {
+    _instanciaPb ??= PocketBase(
+      urlServidor,
+      reuseHTTPClient: true,
+      httpClientFactory: () => _cliente,
+    );
+    _instanciaPb!.baseURL = urlServidor;
+    return _instanciaPb!;
+  }
 
   String get urlServidor {
     final guardada = prefs.getString(_claveUrl);
@@ -81,7 +92,8 @@ class AcopioRepository {
   }
 
   String urlFoto(String loteId, String archivo, {String? thumb}) {
-    final base = '$urlServidor/api/files/lotes/$loteId/${Uri.encodeComponent(archivo)}';
+    final base =
+        '$urlServidor/api/files/lotes/$loteId/${Uri.encodeComponent(archivo)}';
     return thumb == null ? base : '$base?thumb=$thumb';
   }
 
@@ -92,89 +104,46 @@ class AcopioRepository {
   }
 
   void cerrarCliente() {
-    _cliente.close();
+    if (_instanciaPb == null) {
+      _cliente.close();
+    } else {
+      _instanciaPb!.close();
+    }
   }
 
   String _escaparFiltro(String valor) => valor.replaceAll("'", r"\'");
 
-  Uri _construirUri(String ruta, [Map<String, String>? parametros]) {
-    final uriBase = Uri.parse('$urlServidor$ruta');
-    if (parametros == null || parametros.isEmpty) return uriBase;
-    return uriBase.replace(queryParameters: parametros);
-  }
-
-  Map<String, dynamic> _interpretarRespuesta(http.Response respuesta) {
-    Map<String, dynamic> cuerpo = const {};
-    if (respuesta.bodyBytes.isNotEmpty) {
-      final texto = utf8.decode(respuesta.bodyBytes);
-      try {
-        final decodificado = jsonDecode(texto);
-        if (decodificado is Map<String, dynamic>) {
-          cuerpo = decodificado;
-        }
-      } catch (_) {}
-    }
-
-    if (respuesta.statusCode < 200 || respuesta.statusCode >= 300) {
-      final msg = cuerpo['message']?.toString() ?? 'Error HTTP ${respuesta.statusCode}';
-      final rawData = cuerpo['data'];
+  Future<T> _ejecutar<T>(
+    Future<T> Function() operacion, {
+    Duration limite = const Duration(seconds: 8),
+  }) async {
+    try {
+      return await operacion().timeout(limite);
+    } on ClientException catch (error) {
+      final datos = error.response['data'];
       throw ApiServidorException(
-        statusCode: respuesta.statusCode,
-        mensaje: msg,
-        datos: rawData is Map<String, dynamic> ? rawData : const {},
+        statusCode: error.statusCode,
+        mensaje:
+            error.response['message']?.toString() ??
+            'Error de conexión con PocketBase.',
+        datos: datos is Map<String, dynamic> ? datos : const {},
+      );
+    } on TimeoutException {
+      throw ApiServidorException(
+        statusCode: 0,
+        mensaje: 'Tiempo de espera agotado al contactar con PocketBase.',
       );
     }
-    return cuerpo;
   }
 
   Future<Map<String, dynamic>> _getJson(
     String ruta, {
     Map<String, String>? parametros,
     Duration limite = const Duration(seconds: 8),
-  }) async {
-    try {
-      final respuesta = await _cliente
-          .get(
-            _construirUri(ruta, parametros),
-            headers: const {'Accept': 'application/json'},
-          )
-          .timeout(limite);
-      return _interpretarRespuesta(respuesta);
-    } on ApiServidorException {
-      rethrow;
-    } catch (_) {
-      throw ApiServidorException(
-        statusCode: 0,
-        mensaje: 'Sin conexión con el servidor PocketBase.',
-      );
-    }
-  }
-
-  Future<Map<String, dynamic>> _patchJson(
-    String ruta,
-    Map<String, dynamic> datos,
-  ) async {
-    try {
-      final respuesta = await _cliente
-          .patch(
-            _construirUri(ruta),
-            headers: const {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
-            body: jsonEncode(datos),
-          )
-          .timeout(const Duration(seconds: 10));
-      return _interpretarRespuesta(respuesta);
-    } on ApiServidorException {
-      rethrow;
-    } catch (_) {
-      throw ApiServidorException(
-        statusCode: 0,
-        mensaje: 'Sin conexión con el servidor PocketBase.',
-      );
-    }
-  }
+  }) => _ejecutar(
+    () => _pb.send<Map<String, dynamic>>(ruta, query: parametros ?? const {}),
+    limite: limite,
+  );
 
   Future<List<Map<String, dynamic>>> _obtenerListaCompleta(
     String coleccion, {
@@ -182,44 +151,17 @@ class AcopioRepository {
     String? sort,
     String? expand,
   }) async {
-    final acumulado = <Map<String, dynamic>>[];
-    var pagina = 1;
-    const porPagina = 200;
-
-    while (true) {
-      final params = <String, String>{
-        'page': '$pagina',
-        'perPage': '$porPagina',
-        if (filter != null && filter.isNotEmpty) 'filter': filter,
-        if (sort != null && sort.isNotEmpty) 'sort': sort,
-        if (expand != null && expand.isNotEmpty) 'expand': expand,
-      };
-      final res = await _getJson(
-        '/api/collections/$coleccion/records',
-        parametros: params,
-      );
-      final rawItems = res['items'];
-      final items = rawItems is List
-          ? rawItems.whereType<Map<String, dynamic>>().toList()
-          : const <Map<String, dynamic>>[];
-      acumulado.addAll(items);
-
-      final totalPaginas = (res['totalPages'] as num?)?.toInt() ?? 1;
-      if (pagina >= totalPaginas || items.isEmpty) {
-        break;
-      }
-      pagina += 1;
-    }
-
-    return acumulado;
+    final registros = await _ejecutar(
+      () => _pb
+          .collection(coleccion)
+          .getFullList(batch: 200, filter: filter, sort: sort, expand: expand),
+    );
+    return registros.map((registro) => registro.toJson()).toList();
   }
 
   Future<bool> comprobarServidor() async {
     try {
-      await _getJson(
-        '/api/acopio/salud',
-        limite: const Duration(seconds: 4),
-      );
+      await _getJson('/api/acopio/salud', limite: const Duration(seconds: 4));
       return true;
     } catch (_) {
       return false;
@@ -305,7 +247,9 @@ class AcopioRepository {
     );
     final itemsPrd = resPrd['items'];
     if (itemsPrd is! List || itemsPrd.isEmpty) {
-      throw Exception('El código $codigoProductor ya no figura en el servidor.');
+      throw Exception(
+        'El código $codigoProductor ya no figura en el servidor.',
+      );
     }
 
     final regPrd = Map<String, dynamic>.from(itemsPrd.first as Map);
@@ -393,7 +337,9 @@ class AcopioRepository {
         cantidadEstimada: _numOpcional(l, 'cantidad_estimada') ?? 0,
         fechaPrevista: _texto(l, 'fecha_prevista'),
         fechaRecepcion: Value(fechaRec.isEmpty ? null : fechaRec),
-        pesoBruto: Value((pesoBruto != null && pesoBruto > 0) ? pesoBruto : null),
+        pesoBruto: Value(
+          (pesoBruto != null && pesoBruto > 0) ? pesoBruto : null,
+        ),
         pesoRecipiente: Value(_numOpcional(l, 'peso_recipiente')),
         pesoNeto: Value(_numOpcional(l, 'peso_neto')),
         calidad: Value(calidad.isEmpty ? null : calidad),
@@ -457,54 +403,43 @@ class AcopioRepository {
       throw Exception('Productor no identificado.');
     }
 
-    final solicitud = http.MultipartRequest(
-      'POST',
-      _construirUri('/api/collections/lotes/records'),
-    );
-    solicitud.headers['Accept'] = 'application/json';
-    solicitud.fields['productor'] = productorLocal.id;
-    solicitud.fields['producto'] = productoId;
-    solicitud.fields['cantidad_estimada'] = cantidadEstimada.toString();
-    solicitud.fields['fecha_prevista'] = Formato.isoSoloFecha(fechaPrevista);
-
+    final archivos = <http.MultipartFile>[];
     for (final foto in fotos) {
-      final bytes = await foto.readAsBytes();
-      solicitud.files.add(
+      archivos.add(
         http.MultipartFile.fromBytes(
           'fotos',
-          bytes,
+          await foto.readAsBytes(),
           filename: foto.name.isEmpty ? 'cosecha.jpg' : foto.name,
         ),
       );
     }
-
-    Map<String, dynamic> creado;
-    try {
-      final enviada = await _cliente
-          .send(solicitud)
-          .timeout(const Duration(seconds: 20));
-      final respuesta = await http.Response.fromStream(enviada);
-      creado = _interpretarRespuesta(respuesta);
-    } on ApiServidorException {
-      rethrow;
-    } catch (_) {
-      throw ApiServidorException(
-        statusCode: 0,
-        mensaje: 'Sin conexión con el servidor al enviar el anuncio.',
-      );
-    }
+    final creado = await _ejecutar(
+      () => _pb
+          .collection('lotes')
+          .create(
+            body: {
+              'productor': productorLocal.id,
+              'producto': productoId,
+              'cantidad_estimada': cantidadEstimada,
+              'fecha_prevista': Formato.isoSoloFecha(fechaPrevista),
+            },
+            files: archivos,
+          ),
+      limite: const Duration(seconds: 20),
+    );
 
     await sincronizarDatos(codigoProductor);
-    return _texto(creado, 'codigo');
+    return _texto(creado.toJson(), 'codigo');
   }
 
   Future<void> cancelarAnuncio({
     required String codigoProductor,
     required String loteId,
   }) async {
-    await _patchJson(
-      '/api/collections/lotes/records/${Uri.encodeComponent(loteId)}',
-      {'estado': 'cancelado'},
+    await _ejecutar(
+      () =>
+          _pb.collection('lotes').update(loteId, body: {'estado': 'cancelado'}),
+      limite: const Duration(seconds: 10),
     );
     await sincronizarDatos(codigoProductor);
   }

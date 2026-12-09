@@ -35,7 +35,10 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(mensajeLegible(e), style: const TextStyle(fontWeight: FontWeight.w700)),
+          content: Text(
+            mensajeLegible(e),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
           backgroundColor: Colors.redAccent,
           behavior: SnackBarBehavior.floating,
         ),
@@ -51,7 +54,10 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Dirección del servidor', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text(
+          'Dirección del servidor',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
         content: TextField(
           controller: ctrl,
           keyboardType: TextInputType.url,
@@ -68,7 +74,10 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Guardar', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: const Text(
+              'Guardar',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
@@ -83,7 +92,7 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
     final sesion = ref.watch(sesionProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
+      backgroundColor: const Color(0xFFF5F4EA),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -103,9 +112,12 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         alignment: Alignment.center,
-                        child: const Text(
-                          '🚜',
-                          style: TextStyle(fontSize: 30),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            'assets/marca_campo.png',
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -115,11 +127,19 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                           children: [
                             const Text(
                               'AgroAcopio',
-                              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1),
+                              style: TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1,
+                              ),
                             ),
                             Text(
                               'Centro de Acopio Cooperativo',
-                              style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6)),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Theme.of(context).colorScheme.onSurface
+                                    .withOpacity(0.6),
+                              ),
                             ),
                           ],
                         ),
@@ -130,7 +150,9 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                   Card(
                     elevation: 8,
                     shadowColor: Colors.black.withOpacity(0.08),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: Form(
@@ -140,31 +162,51 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                           children: [
                             const Text(
                               'Identificación del Productor',
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF212121)),
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF212121),
+                              ),
                             ),
                             const SizedBox(height: 8),
                             const Text(
                               'Escribe el código que te entregó el centro de acopio.',
-                              style: TextStyle(fontSize: 14, color: Color(0xFF757575)),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF757575),
+                              ),
                             ),
                             const SizedBox(height: 20),
                             TextFormField(
                               controller: _codigoCtrl,
                               textCapitalization: TextCapitalization.characters,
-                              autovalidateMode: AutovalidateMode.onUserInteraction,
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
                               decoration: InputDecoration(
                                 labelText: 'Código de productor',
                                 hintText: 'PRD-0001',
-                                prefixIcon: const Icon(Icons.badge_outlined, color: AppTheme.verdeBosque),
-                                labelStyle: const TextStyle(fontWeight: FontWeight.w700),
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                                prefixIcon: const Icon(
+                                  Icons.badge_outlined,
+                                  color: AppTheme.verdeBosque,
+                                ),
+                                labelStyle: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(16),
-                                  borderSide: BorderSide(color: AppTheme.amarilloTractor, width: 2),
+                                  borderSide: BorderSide(
+                                    color: AppTheme.amarilloTractor,
+                                    width: 2,
+                                  ),
                                 ),
                               ),
                               validator: (valor) {
-                                final limpio = (valor ?? '').trim().toUpperCase();
+                                final limpio = (valor ?? '')
+                                    .trim()
+                                    .toUpperCase();
                                 if (limpio.isEmpty) {
                                   return 'Ingresa tu código de productor';
                                 }
@@ -179,12 +221,30 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                             FilledButton.icon(
                               onPressed: _enviando ? null : _ingresar,
                               icon: _enviando
-                                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
                                   : const Icon(Icons.login),
-                              label: Text(_enviando ? 'Verificando...' : 'Entrar a mis entregas', style: const TextStyle(fontWeight: FontWeight.w800)),
+                              label: Text(
+                                _enviando
+                                    ? 'Verificando...'
+                                    : 'Entrar a mis entregas',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                               style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
                               ),
                             ),
                           ],
@@ -195,12 +255,18 @@ class _AccesoScreenState extends ConsumerState<AccesoScreen> {
                   const SizedBox(height: 20),
                   OutlinedButton.icon(
                     onPressed: () => _configurarServidor(sesion.urlServidor),
-                    icon: Icon(sesion.enLinea ? Icons.cloud_done_outlined : Icons.settings_ethernet),
+                    icon: Icon(
+                      sesion.enLinea
+                          ? Icons.cloud_done_outlined
+                          : Icons.settings_ethernet,
+                    ),
                     label: Text('Servidor: ${sesion.urlServidor}'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.verdeBosque,
                       side: const BorderSide(color: AppTheme.verdeBosque),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
                   ),

@@ -10,7 +10,7 @@ onRecordCreateRequest((e) => {
   if (!loteId || !puntoId) {
     throw new BadRequestError("Debes indicar el lote y el punto de venta de destino.")
   }
-  if (gramosSolicitados <= 0) {
+  if (!Number.isFinite(gramosSolicitados) || gramosSolicitados <= 0) {
     throw new BadRequestError("La cantidad a despachar debe ser mayor que cero.")
   }
 
@@ -113,19 +113,14 @@ onRecordCreateRequest((e) => {
 
 routerAdd("POST", "/api/acopio/despachar", (e) => {
   const reglas = require(`${__hooks}/lib/reglas.js`)
-  const datos = new DynamicModel({
-    lote: "",
-    punto_venta: "",
-    cantidad: 0,
-  })
-  e.bindBody(datos)
+  const datos = reglas.leerCuerpoEnviado(e)
 
   if (!datos.lote || !datos.punto_venta) {
     throw new BadRequestError("Debes indicar el lote y el punto de venta de destino.")
   }
   const cantidad = reglas.redondearKilos(datos.cantidad)
   const gramosSolicitados = reglas.aGramos(cantidad)
-  if (gramosSolicitados <= 0) {
+  if (!Number.isFinite(gramosSolicitados) || gramosSolicitados <= 0) {
     throw new BadRequestError("La cantidad a despachar debe ser mayor que cero.")
   }
 

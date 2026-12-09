@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const Color verdeCampo = Color(0xFF2E7D32);
-  static const Color verdeBosque = Color(0xFF1B5E20);
-  static const Color amarilloTractor = Color(0xFFFFC107);
+  static const Color verdeCampo = Color(0xFF27653D);
+  static const Color verdeBosque = Color(0xFF104529);
+  static const Color amarilloTractor = Color(0xFFFFCD32);
   static const Color amarilloSol = Color(0xFFFFD54F);
   static const Color cremaAmanecer = Color(0xFFFFF9E7);
   static const Color pizarraNoche = Color(0xFF121212);
@@ -19,7 +19,7 @@ class AppTheme {
         brightness: Brightness.light,
         surface: const Color(0xFFFFFFFF),
       ),
-      scaffoldBackgroundColor: const Color(0xFFFFFFFF),
+      scaffoldBackgroundColor: const Color(0xFFF5F4EA),
       appBarTheme: const AppBarTheme(
         backgroundColor: verdeBosque,
         foregroundColor: Colors.white,
@@ -28,8 +28,8 @@ class AppTheme {
         scrolledUnderElevation: 0,
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
-        elevation: 8,
+        color: const Color(0xFFFFFEF9),
+        elevation: 2,
         shadowColor: Colors.black.withOpacity(0.1),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
@@ -54,7 +54,9 @@ class AppTheme {
           backgroundColor: amarilloTractor,
           foregroundColor: textoOscuro,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           elevation: 6,
           textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
         ),
@@ -72,12 +74,36 @@ class AppTheme {
         elevation: 8,
       ),
       textTheme: const TextTheme(
-        displayLarge: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: verdeBosque),
-        headlineLarge: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: verdeBosque),
-        titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: textoOscuro),
-        bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: textoSecundario),
-        bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: textoSecundario),
-        labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+        displayLarge: TextStyle(
+          fontSize: 34,
+          fontWeight: FontWeight.w900,
+          color: verdeBosque,
+        ),
+        headlineLarge: TextStyle(
+          fontSize: 30,
+          fontWeight: FontWeight.w800,
+          color: verdeBosque,
+        ),
+        titleLarge: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: textoOscuro,
+        ),
+        bodyLarge: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          color: textoSecundario,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          color: textoSecundario,
+        ),
+        labelLarge: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
       ),
     );
   }
@@ -125,7 +151,9 @@ class AppTheme {
           backgroundColor: amarilloTractor,
           foregroundColor: textoOscuro,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           elevation: 6,
           textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
         ),
@@ -143,37 +171,75 @@ class AppTheme {
         elevation: 8,
       ),
       textTheme: const TextTheme(
-        displayLarge: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: Color(0xFF81C784)),
-        headlineLarge: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Color(0xFF81C784)),
-        titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
-        bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFFDDDDDD)),
-        bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFFAAAAAA)),
-        labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+        displayLarge: TextStyle(
+          fontSize: 34,
+          fontWeight: FontWeight.w900,
+          color: Color(0xFF81C784),
+        ),
+        headlineLarge: TextStyle(
+          fontSize: 30,
+          fontWeight: FontWeight.w800,
+          color: Color(0xFF81C784),
+        ),
+        titleLarge: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
+        ),
+        bodyLarge: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFFDDDDDD),
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          color: Color(0xFFAAAAAA),
+        ),
+        labelLarge: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
       ),
     );
   }
 
   static String etiquetaDe(String estado) {
     switch (estado) {
-      case 'anunciado': return 'Anunciado';
-      case 'recibido': return 'Recibido';
-      case 'en_control': return 'En Control';
-      case 'aceptado': return 'Aceptado';
-      case 'rechazado': return 'Rechazado';
-      case 'cancelado': return 'Cancelado';
-      default: return estado;
+      case 'anunciado':
+        return 'Anunciado';
+      case 'recibido':
+        return 'Recibido';
+      case 'en_control':
+        return 'En Control';
+      case 'aceptado':
+        return 'Aceptado';
+      case 'rechazado':
+        return 'Rechazado';
+      case 'cancelado':
+        return 'Cancelado';
+      default:
+        return estado;
     }
   }
 
   static Color colorEtapa(String estado) {
     switch (estado) {
-      case 'anunciado': return amarilloTractor;
-      case 'recibido': return Colors.blue;
-      case 'en_control': return Colors.amber;
-      case 'aceptado': return verdeCampo;
-      case 'rechazado': return Colors.red;
-      case 'cancelado': return Colors.grey;
-      default: return Colors.grey;
+      case 'anunciado':
+        return amarilloTractor;
+      case 'recibido':
+        return Colors.blue;
+      case 'en_control':
+        return Colors.amber;
+      case 'aceptado':
+        return verdeCampo;
+      case 'rechazado':
+        return Colors.red;
+      case 'cancelado':
+        return Colors.grey;
+      default:
+        return Colors.grey;
     }
   }
 

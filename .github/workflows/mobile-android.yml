@@ -75,3 +75,24 @@ jobs:
         run: |
           npm ci
           npm run build
+
+      - name: Probar integración SDK y reglas con PocketBase aislado
+        shell: bash
+        run: |
+          set -euo pipefail
+          carpeta="$RUNNER_TEMP/agroacopio-pb-test"
+          mkdir -p "$carpeta"
+          curl -fsSL https://github.com/pocketbase/pocketbase/releases/download/v0.40.6/pocketbase_0.40.6_linux_amd64.zip -o "$carpeta/pocketbase.zip"
+          unzip -qo "$carpeta/pocketbase.zip" pocketbase -d "$carpeta"
+          cp -R backend/pb_data backend/pb_hooks backend/pb_migrations "$carpeta/"
+          (cd "$carpeta" && exec ./pocketbase serve --hooksWatch=false --http=127.0.0.1:18992 >servidor.log 2>&1) &
+          servidor=$!
+          trap 'pkill -P "$servidor" 2>/dev/null || true; kill "$servidor" 2>/dev/null || true' EXIT
+          listo=0
+          for intento in {1..30}; do
+            if curl -fsS http://127.0.0.1:18992/api/acopio/salud >/dev/null 2>&1; then listo=1; break; fi
+            sleep 1
+          done
+          if [ "$listo" != 1 ]; then cat "$carpeta/servidor.log"; exit 1; fi
+          (cd mobile && flutter test --dart-define=PB_INTEGRATION_URL=http://127.0.0.1:18992)
+          (cd web && PB_TEST_URL=http://127.0.0.1:18992 node test/prueba-integracion.mjs)

@@ -1,3 +1,5 @@
+import Icono from './Icono'
+import marcaCampo from '../assets/marca-campo.png'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { apiCentro, actualizarUrlServidor, obtenerUrlServidor } from '../servicios/servidor'
@@ -40,9 +42,7 @@ function LayoutCentro() {
         <div className="cabecera-interior">
           <div className="marca-fila">
             <div className="marca-identidad">
-              <div className="marca-emblema" aria-hidden="true">
-                AA
-              </div>
+              <div className="marca-emblema"><img src={marcaCampo} alt="" /></div>
               <div>
                 <h2>AgroAcopio</h2>
                 <p className="marca-subtitulo">Centro Cooperativo de Acopio y Distribución</p>
@@ -85,25 +85,25 @@ function LayoutCentro() {
 
           <nav className="navegacion-principal" aria-label="Menú principal del centro">
             <NavLink to="/" end className={claseEnlace}>
-              Resumen
+              <Icono tipo="resumen" /> <span>Resumen</span>
             </NavLink>
             <NavLink to="/lotes" className={claseEnlace}>
-              Lotes y Recepción
+              <Icono tipo="lotes" /> <span>Lotes y Recepción</span>
             </NavLink>
             <NavLink to="/inventario" className={claseEnlace}>
-              Inventario
+              <Icono tipo="inventario" /> <span>Inventario</span>
             </NavLink>
             <NavLink to="/despachos" className={claseEnlace}>
-              Despachos
+              <Icono tipo="despachos" /> <span>Despachos</span>
             </NavLink>
             <NavLink to="/cuentas" className={claseEnlace}>
-              Cuentas y Pagos
+              <Icono tipo="cuentas" /> <span>Cuentas y Pagos</span>
             </NavLink>
             <NavLink to="/historiales" className={claseEnlace}>
-              Historiales
+              <Icono tipo="historial" /> <span>Historiales</span>
             </NavLink>
             <NavLink to="/catalogos" className={claseEnlace}>
-              Catálogos
+              <Icono tipo="catalogos" /> <span>Catálogos</span>
             </NavLink>
           </nav>
         </div>

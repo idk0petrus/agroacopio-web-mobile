@@ -1,3 +1,5 @@
+import { obtenerPb } from './pocketbase-realtime.js'
+
 const CLAVE_URL = 'agroacopio_pb_url'
 
 export function obtenerUrlServidor() {
@@ -40,115 +42,30 @@ export function extraerMensajeError(err) {
   return err.message || String(err)
 }
 
-async function solicitarHttp(ruta, opciones = {}) {
-  const esFormData = typeof FormData !== 'undefined' && opciones.body instanceof FormData
-  const cabeceras = esFormData
-    ? { ...(opciones.headers || {}) }
-    : { 'Content-Type': 'application/json', ...(opciones.headers || {}) }
-
-  let respuesta
-  try {
-    respuesta = await fetch(`${obtenerUrlServidor()}${ruta}`, {
-      ...opciones,
-      headers: cabeceras,
-    })
-  } catch (_) {
-    const errorRed = new Error('No se pudo conectar con el servidor PocketBase.')
-    errorRed.status = 0
-    throw errorRed
-  }
-
-  const cuerpo = respuesta.status === 204 ? null : await respuesta.json().catch(() => ({}))
-  if (!respuesta.ok) {
-    const error = new Error(cuerpo?.message || `Error HTTP ${respuesta.status}`)
-    error.status = respuesta.status
-    error.response = cuerpo || {}
-    error.datos = cuerpo?.data || {}
-    throw error
-  }
-  return cuerpo
-}
-
-function construirColeccion(nombre) {
-  const baseRuta = `/api/collections/${encodeURIComponent(nombre)}/records`
-
-  return {
-    async getList(page = 1, perPage = 50, params = {}) {
-      const qs = new URLSearchParams()
-      qs.set('page', String(page))
-      qs.set('perPage', String(perPage))
-      if (params.sort) qs.set('sort', params.sort)
-      if (params.filter) qs.set('filter', params.filter)
-      if (params.expand) qs.set('expand', params.expand)
-      if (params.fields) qs.set('fields', params.fields)
-      return solicitarHttp(`${baseRuta}?${qs.toString()}`)
-    },
-
-    async getFullList(params = {}) {
-      const acumulado = []
-      const porPagina = params.batch || 200
-      let pagina = 1
-      while (true) {
-        const res = await this.getList(pagina, porPagina, params)
-        const items = Array.isArray(res?.items) ? res.items : []
-        acumulado.push(...items)
-        if (!res?.totalPages || pagina >= res.totalPages || items.length === 0) {
-          break
-        }
-        pagina += 1
-      }
-      return acumulado
-    },
-
-    async getOne(id, params = {}) {
-      const qs = new URLSearchParams()
-      if (params.expand) qs.set('expand', params.expand)
-      const sufijo = qs.toString() ? `?${qs.toString()}` : ''
-      return solicitarHttp(`${baseRuta}/${encodeURIComponent(id)}${sufijo}`)
-    },
-
-    async create(datos) {
-      const cuerpo = datos instanceof FormData ? datos : JSON.stringify(datos)
-      return solicitarHttp(baseRuta, { method: 'POST', body: cuerpo })
-    },
-
-    async update(id, datos) {
-      const cuerpo = datos instanceof FormData ? datos : JSON.stringify(datos)
-      return solicitarHttp(`${baseRuta}/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: cuerpo,
-      })
-    },
-
-    async delete(id) {
-      return solicitarHttp(`${baseRuta}/${encodeURIComponent(id)}`, { method: 'DELETE' })
-    },
-  }
-}
-
+// Las operaciones de colección y las rutas propias usan el SDK oficial.
 export const pb = {
   collection(nombre) {
-    return construirColeccion(nombre)
+    return obtenerPb().collection(nombre)
   },
 }
 
+async function enviar(ruta, datos) {
+  try {
+    return await obtenerPb().send(ruta, datos === undefined
+      ? { method: 'GET' }
+      : { method: 'POST', body: datos })
+  } catch (error) {
+    // Conserva la sugerencia de lote FIFO que muestra el formulario.
+    error.datos = error.response?.data || {}
+    throw error
+  }
+}
+
 export const apiCentro = {
-  salud: () => solicitarHttp('/api/acopio/salud'),
-  resumen: () => solicitarHttp('/api/acopio/resumen'),
-  inventario: () => solicitarHttp('/api/acopio/inventario'),
-  recibirDirecto: (datos) =>
-    solicitarHttp('/api/acopio/recibir-directo', {
-      method: 'POST',
-      body: JSON.stringify(datos),
-    }),
-  despachar: (datos) =>
-    solicitarHttp('/api/acopio/despachar', {
-      method: 'POST',
-      body: JSON.stringify(datos),
-    }),
-  pagar: (datos) =>
-    solicitarHttp('/api/acopio/pagar', {
-      method: 'POST',
-      body: JSON.stringify(datos),
-    }),
+  salud: () => enviar('/api/acopio/salud'),
+  resumen: () => enviar('/api/acopio/resumen'),
+  inventario: () => enviar('/api/acopio/inventario'),
+  recibirDirecto: (datos) => enviar('/api/acopio/recibir-directo', datos),
+  despachar: (datos) => enviar('/api/acopio/despachar', datos),
+  pagar: (datos) => enviar('/api/acopio/pagar', datos),
 }

@@ -68,13 +68,13 @@ agroacopio/
 │       ├── componentes/   Marco general del panel e insignias de etapa
 │       ├── hooks/         Sincronización automática de vistas sin recargar la página
 │       ├── paginas/       Resumen, Lotes, Inventario, Despachos, Cuentas, Historiales y Catálogos
-│       ├── servicios/     Cliente HTTP REST hacia PocketBase
+│       ├── servicios/     Cliente SDK oficial hacia PocketBase
 │       └── utilidades/    Formatos de moneda, kilos y fechas
 ├── mobile/
 │   ├── android/           Configuración Gradle de Android (com.agroacopio.app)
 │   ├── assets/            Icono de la app (tractor + grano, listo para lanzar en Android)
 │   └── lib/
-│       ├── data/          Tablas locales Drift (SQLite), AppDatabase y repositorio HTTP
+│       ├── data/          Tablas locales Drift (SQLite), AppDatabase y repositorio SDK de PocketBase
 │       ├── providers/     Gestión de estado reactivo con Riverpod
 │       ├── screens/       Acceso, MarcoPrincipal, Lotes, DetalleLote, AnunciarEntrega, Cuenta y Precios
 │       ├── theme/         Temas claro y oscuro en Material 3
@@ -92,17 +92,17 @@ Tanto el panel web como la app móvil usan el **SDK oficial de PocketBase** (`po
 - **Web (`web/src/servicios/pocketbase-realtime.js` + `web/src/hooks/useSincronizacionViva.js`)**: mantiene una suscripción SSE a la colección `lotes` y avisa al hook de sincronización viva cada vez que hay un cambio, para que la vista se actualice en caliente.
 - **Móvil (`mobile/lib/data/pocketbase_realtime.dart` + `mobile/lib/providers/acopio_providers.dart`)**: abre el cliente de PocketBase, suscribe los lotes del productor conectado y, al recibir un evento, refresca automáticamente los datos locales de Drift SQLite y las pantallas abiertas.
 
-Todas las operaciones de escritura siguen usando **puro REST** (`fetch` + `URLSearchParams` en web, `package:http` + `MultipartRequest` en móvil para los anuncios con fotos), tal como pide el enunciado; el SDK solo se encarga del canal de tiempo real.
+Las lecturas y escrituras utilizan los SDK oficiales de PocketBase; las rutas propias se invocan con `send` y las fotos se adjuntan mediante el SDK Dart. El SDK también gestiona el canal en tiempo real.
 
 ---
 
 ## Identidad visual Cooperativa Moderna (claro y oscuro)
 
-La app móvil lleva la identidad visual de la cooperativa en dos temas, claro y oscuro, que el sistema elige automáticamente y que el usuario puede ver en cualquier pantalla:
+La aplicación móvil y el panel web comparten una identidad verde bosque, dorado y crema. La app utiliza el tema claro para que los textos y tarjetas mantengan un contraste coherente:
 
 - **Colores**: verde tierra y verde bosque como base, naranja sol para acentos y botones de acción, crema amanecer y pizarra noche como fondos.
 - **Modo claro**: fondos blancos y crema con texto negro, pensado para leer bajo el sol del campo.
-- **Modo oscuro**: fondos oscuros con texto claro y acentos neón, cómodo de noche y que ahorra batería.
+- **Logo e iconos**: tractor, surcos y cultivos como identidad visual; indicadores para estados y acciones.
 
 Cada etapa de un lote tiene su propio color e insignia (anunciado, recibido, en control, aceptado, rechazado, cancelado), y las tarjetas, botones y barras de navegación siguen la misma paleta en ambos temas.
 
@@ -251,3 +251,18 @@ En `backend/bruno/` tienes lista una colección de **Bruno** para probar de un c
 Tal como establece el alcance del proyecto, **no existe autenticación, inicio de sesión, contraseñas ni roles** en ninguna de las tres piezas. Por esa razón, el servidor valida todas las reglas del centro pero no puede distinguir quién envía cada petición HTTP: cualquier persona conectada a la misma red que conozca la URL del servidor y el código `PRD-XXXX` de otro productor puede leer sus entregas y su saldo, y una petición armada manualmente contra la API podría ejecutar operaciones propias del personal (como pesar, clasificar un lote o registrar un pago).
 
 El código de productor funciona aquí como comodidad operativa y barrera mínima, no como control de seguridad. **Para cerrar esta brecha en producción**, habría que añadir autenticación mediante tokens firmados (colección Auth en PocketBase) y permisos diferenciados por rol (`personal_centro` y `productor`), restringiendo en las reglas de colección y en `pb_hooks` que cada productor autenticado únicamente consulte sus propios registros, cree anuncios vinculados a su cuenta y cancele los suyos mientras estén en `anunciado`, dejando las recepciones, controles de calidad, despachos, pagos y catálogos reservados al personal autorizado (junto con tráfico HTTPS).
+
+
+### Pruebas de integración (usar una copia de los datos)
+
+Las pruebas de integración crean y modifican datos. Ejecutarlas **solamente contra una copia** de `pb_data`, nunca contra datos de producción. Con un servidor de prueba iniciado en `http://127.0.0.1:8092`:
+
+```powershell
+cd mobile
+flutter test --dart-define=PB_INTEGRATION_URL=http://127.0.0.1:8092
+cd ..\web
+$env:PB_TEST_URL = "http://127.0.0.1:8092"
+node test/prueba-integracion.mjs
+```
+
+Las fechas de los datos de ejemplo se calculan cuando se genera la semilla, no se actualizan automáticamente en una base ya existente. Para preparar una base de demostración con fechas relativas a hoy, detener PocketBase, guardar una copia completa de `backend/pb_data` y crear otra carpeta `pb_data` vacía antes de reiniciar. Esta operación crea datos nuevos y no conserva las operaciones anteriores; no sustituir nunca una base importante sin respaldo.
