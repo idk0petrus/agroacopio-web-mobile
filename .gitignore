@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+backend/auxiliary.db
+backend/data.db
+backend/types.d.ts
+

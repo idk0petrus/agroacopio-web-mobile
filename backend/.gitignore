@@ -1,0 +1,14 @@
+pocketbase
+pocketbase.exe
+pocketbase_*.zip
+pb_data/types.d.ts
+pb_data/.notify/
+pb_data/auxiliary.db*
+pb_data/logs.db*
+pb_data/data.db-shm
+pb_data/data.db-wal
+pb_data/backups/
+pb_data/.pb_temp_to_delete/
+*.apk
+.idea/
+
