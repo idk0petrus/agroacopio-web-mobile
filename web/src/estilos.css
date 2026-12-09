@@ -700,3 +700,15 @@ p {
   .tabla-datos { min-width: 560px; }
   .campo-grupo { min-width: 0; }
 }
+
+.estructura-sitio { grid-template-columns: minmax(0, 1fr); }
+.cabecera-principal, .contenido-principal, .pie-sitio { min-width: 0; }
+.rejilla-metricas, .rejilla-dos, .rejilla-tres { min-width: 0; }
+.rejilla-metricas > *, .rejilla-dos > *, .rejilla-tres > * { min-width: 0; }
+
+@media (max-width: 720px) {
+  .cabecera-interior, .navegacion-principal { width: 100%; min-width: 0; }
+  .navegacion-principal { overflow-x: auto; }
+  .encabezado-vista > *, .marca-identidad > * { min-width: 0; }
+  .alerta, .tarjeta, .encabezado-vista p { overflow-wrap: anywhere; }
+}
